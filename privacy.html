@@ -83,7 +83,7 @@
 
 <header>
   <h1>「写方案」隐私政策</h1>
-  <p class="meta">适用于 Microsoft Edge 插件「写方案」及其配套本机服务　·　生效日期：2026-11-28（本次更新：新增本机历史记录）</p>
+  <p class="meta">适用于 Microsoft Edge 插件「写方案」及其配套本机服务　·　生效日期：2026-11-28（本次更新：新增主动「替换」写回，默认仍只读）</p>
   <nav class="lang"><a href="#zh">中文</a><a href="#en">English</a></nav>
 </header>
 
@@ -139,7 +139,7 @@
 <h2>4. 数据存在哪里、存多久</h2>
 <ul>
   <li><strong>本机服务程序</strong>：安装命令把本机服务（一个 Node.js 脚本、规则文件和本机配置）放在 macOS 的 <code>~/Library/Application Support/XieFangAn/</code>，并注册为登录后自动运行的 launchd 服务（<code>~/Library/LaunchAgents/com.xiefangan.bridge.plist</code>）；在 Windows 上放在 <code>%LOCALAPPDATA%\XieFangAn\</code>，并在「启动」文件夹里放一个 <code>XieFangAn.vbs</code> 让它登录后自动在后台运行。卸载命令会把它们全部删除。</li>
-  <li><strong>浏览器本地存储（chrome.storage.local）</strong>：保存你选的 AI 工具和模型、是否已同意交给本机 AI 处理、最近几次的处理用时（用来估算等待时间），以及<strong>历史记录</strong>——最近 30 次的文档标题、选中内容、你的要求和 AI 结果，方便你回看和接着追问。这些只存在你这台电脑的浏览器里，不会上传；可以在侧边栏「历史记录」里一键清空，卸载插件时浏览器也会一并删除。</li>
+  <li><strong>浏览器本地存储（chrome.storage.local）</strong>：保存你选的 AI 工具和模型、是否已同意交给本机 AI 处理、最近几次的处理用时（用来估算等待时间），以及<strong>历史记录</strong>——最近 30 次的文档标题、选中内容、你的要求和 AI 结果，方便你回看和接着追问；还有最近使用过的追问短语（最多 40 条），用来把常用追问做成快捷按钮。这些只存在你这台电脑的浏览器里，不会上传；可以在侧边栏「历史记录」里一键清空，卸载插件时浏览器也会一并删除。</li>
   <li><strong>浏览器会话存储（chrome.storage.session）</strong>：刚读取到的选区内容会短暂放在这里，交给侧边栏后立即清除；关闭浏览器时也会自动清除。</li>
   <li><strong>本机临时图片</strong>：macOS 保存在 <code>/tmp/xiefangan/</code>，Windows 保存在 <code>%TEMP%\xiefangan\</code>（都按文档分文件夹）。macOS 会定期或在重启时清理；Windows 可用系统的「磁盘清理」清除。你也可以随时手动删除。</li>
   <li><strong>本机服务日志</strong>：macOS 保存在 <code>~/Library/Logs/xiefangan-bridge.log</code>，Windows 保存在 <code>%LOCALAPPDATA%\XieFangAn\logs\bridge.log</code>，只记录请求时间、所用 AI 工具、文档编号和你输入要求的前 40 个字，以及连接检测的来源（请求方式、来源插件标识、是否通过校验），用于排查故障，不发送给任何人。</li>
@@ -177,7 +177,7 @@
 <ul>
   <li>本机服务只监听 <code>127.0.0.1</code>，不对局域网或互联网开放，并且只接受本插件发来的请求，普通网页无法调用它。</li>
   <li>插件不加载任何远程代码，全部代码随插件包发布、未经混淆。</li>
-  <li>插件只读文档，不修改、删除或写回你的文档。</li>
+  <li>插件默认只读文档；只有你主动点结果旁的「替换」时，才会把你当前选中的那段文字替换为该条改法（可用撤销），不会改动选区以外或删除其他内容。</li>
 </ul>
 
 <h2>8. 未成年人</h2>
@@ -198,10 +198,10 @@
 <section id="en" lang="en">
 
 <h1>Privacy Policy — 写方案</h1>
-<p class="meta">Applies to the Microsoft Edge extension "写方案" and its companion local service · Effective date: 2026-11-28 (this update: local history added)</p>
+<p class="meta">Applies to the Microsoft Edge extension "写方案" and its companion local service · Effective date: 2026-11-28 (this update: optional in-document replace; read-only by default)</p>
 
 <div class="note">
-  <strong>In short:</strong> the extension reads the document content you select only when you trigger it, and sends it only to a companion service on your own computer (127.0.0.1). That service runs the AI command-line tool you installed and signed in to, and that tool sends the content to the AI provider you chose. The extension has no server of its own, does no analytics, never sells data, and never modifies your documents.
+  <strong>In short:</strong> the extension reads the document content you select only when you trigger it, and sends it only to a companion service on your own computer (127.0.0.1). That service runs the AI command-line tool you installed and signed in to, and that tool sends the content to the AI provider you chose. The extension has no server of its own, does no analytics, never sells data, and only changes your document when you explicitly click Replace.
 </div>
 
 <h2>1. What the extension does</h2>
@@ -250,7 +250,7 @@
 <h2>4. Where data is stored and for how long</h2>
 <ul>
   <li><strong>The companion service itself</strong>: the install command places the service (a Node.js script, a rules file and local settings) in <code>~/Library/Application Support/XieFangAn/</code> on macOS and registers it as a launchd agent that starts at login (<code>~/Library/LaunchAgents/com.xiefangan.bridge.plist</code>). On Windows it is placed in <code>%LOCALAPPDATA%\XieFangAn\</code>, and a <code>XieFangAn.vbs</code> file in your Startup folder runs it in the background at sign-in. The uninstall command removes all of these.</li>
-  <li><strong>Browser local storage (chrome.storage.local)</strong>: the AI tool and model you chose, whether you have agreed to send content to your local AI tool, recent processing times (used to estimate waiting time), and your <strong>history</strong> — the document title, selected content, your instruction and the AI result for the last 30 requests, so you can review them and continue the conversation. All of this stays in this browser on your computer and is never uploaded. You can clear the history with one click in the side panel's History view; the browser also deletes it when the extension is removed.</li>
+  <li><strong>Browser local storage (chrome.storage.local)</strong>: the AI tool and model you chose, whether you have agreed to send content to your local AI tool, recent processing times (used to estimate waiting time), and your <strong>history</strong> — the document title, selected content, your instruction and the AI result for the last 30 requests, so you can review them and continue the conversation; plus recently used follow-up phrases (up to 40) used to turn frequent requests into quick-action chips. All of this stays in this browser on your computer and is never uploaded. You can clear the history with one click in the side panel's History view; the browser also deletes it when the extension is removed.</li>
   <li><strong>Browser session storage (chrome.storage.session)</strong>: the just-captured selection is held here briefly and cleared as soon as the side panel receives it; the browser also clears it when it closes.</li>
   <li><strong>Temporary images on your computer</strong>: under <code>/tmp/xiefangan/</code> on macOS and <code>%TEMP%\xiefangan\</code> on Windows (one folder per document). macOS cleans this periodically or on restart; on Windows, Disk Cleanup can clear it. You can delete it at any time.</li>
   <li><strong>Local service log</strong>: <code>~/Library/Logs/xiefangan-bridge.log</code> on macOS, <code>%LOCALAPPDATA%\XieFangAn\logs\bridge.log</code> on Windows, recording only the request time, the AI tool used, the document ID, the first 40 characters of your instruction, and the source of connection checks (request method, the calling extension's ID, and whether it was accepted), for troubleshooting. It is not sent anywhere.</li>
@@ -288,7 +288,7 @@
 <ul>
   <li>The companion service listens only on <code>127.0.0.1</code>, is not exposed to your local network or the internet, and only accepts requests from this extension; ordinary web pages cannot call it.</li>
   <li>The extension loads no remote code; all code ships in the extension package and is not obfuscated.</li>
-  <li>The extension is read-only with respect to your documents: it never modifies, deletes or writes back to them.</li>
+  <li>The extension is read-only by default. Only when you explicitly click Replace next to a result does it replace the currently selected text with that rewrite (undoable); it never changes content outside the selection or deletes anything.</li>
 </ul>
 
 <h2>8. Children</h2>

@@ -24,7 +24,8 @@ function Install-XieFangAn {
         'noCodex=wrcg5rKh6KOFIENvZGV477yI5Y+v6YCJ77yJ',
         'foundWb=4oiaIFdvcmtCdWRkee+8mnswfQ==',
         'noWb=wrcg5rKh6KOFIFdvcmtCdWRkee+8iOWPr+mAie+8iQ==',
-        'noEngine=Q2xhdWRlIENvZGXjgIFDb2RleOOAgVdvcmtCdWRkeSDkuIDkuKrpg73msqHmib7liLDjgILoh7PlsJHoo4Xlpb3kuIDkuKrvvIjlubbog73lnKggUG93ZXJTaGVsbCDph4zmraPluLjkvb/nlKjvvInvvIzlhbPmjonov5nkuKrnqpflj6PjgIHph43mlrDmiZPlvIAgUG93ZXJTaGVsbO+8jOWGjei/kOihjOS4gOasoeWuieijheWRveS7pOOAgg==',
+        'noEngine=ISDov5jmsqHmib7liLAgQUkg5bel5YW377yM5YWI6KOF5pys5py65pyN5Yqh77yb6KOF5aW95Lu75oSP5LiA5Liq5ZCO5YaN6L+Q6KGM5LiA5qyh5pys5a6J6KOF5ZG95Luk5Y2z5Y+v44CC',
+        'noEngineTail=ISDov5jlt67kuIDmraXvvJroo4Xlpb0gQ2xhdWRlIENvZGXjgIFDb2RleCDmiJYgV29ya0J1ZGR5IOS7u+aEj+S4gOS4qu+8iOW5tuWcqCBQb3dlclNoZWxsIOmHjOeZu+W9leS4gOasoe+8ie+8jOWFs+aOiei/meS4queql+WPo+OAgemHjeaWsOaJk+W8gCBQb3dlclNoZWxs77yM5YaN6L+Q6KGM5LiA5qyh5a6J6KOF5ZG95Luk44CC',
         'stoppedOld=wrcg5bey5YGc5q2i5pen55qE5pys5py65pyN5Yqh77yIezB9IOS4qui/m+eoi++8iQ==',
         'procWarn=ISDor7vkuI3liLDov5vnqIvliJfooajvvIzmsqHog73mo4Dmn6Xml6fnmoTmnKzmnLrmnI3liqHvvJp7MH0=',
         'nodeFound=4oiaIE5vZGUuanPvvJp7MH3vvIh7MX3vvIk=',
@@ -197,7 +198,8 @@ function Install-XieFangAn {
         if ($CLAUDE) { Write-Host (T 'foundClaude' $CLAUDE) } else { Write-Host (T 'noClaude') }
         if ($CODEX) { Write-Host (T 'foundCodex' $CODEX) } else { Write-Host (T 'noCodex') }
         if ($WB_CLI) { Write-Host (T 'foundWb' $WB_CLI) } else { Write-Host (T 'noWb') }
-        if (-not ($CLAUDE -or $CODEX -or $WB_CLI)) { Die (T 'noEngine') }
+        $NO_ENGINE = -not ($CLAUDE -or $CODEX -or $WB_CLI)
+        if ($NO_ENGINE) { Write-Host (T 'noEngine') -ForegroundColor Yellow }
 
         $n = 0
         try { $n = Stop-Bridge $RUN $SERVER } catch { Write-Host (T 'procWarn' $_.Exception.Message) -ForegroundColor Yellow }
@@ -395,6 +397,7 @@ while ($true) {
                 Write-Host (T 'okDetail' $PORT $LOG)
                 if ($vbsOk -and $wsh) { Write-Host (T 'okAutostart' $VBS) }
                 if ($CODEX -or $WB_CLI) { Write-Host (T 'okLogin') }
+                if ($NO_ENGINE) { Write-Host ''; Write-Host (T 'noEngineTail') -ForegroundColor Yellow }
                 return
             }
             Start-Sleep -Milliseconds 500

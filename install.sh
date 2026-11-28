@@ -18,7 +18,7 @@ main() {
   die() { echo; echo "✗ $*"; echo "  安装说明和常见问题：$SITE"; exit 1; }
 
   echo "== 写方案 · 安装本机服务 =="
-  [ "$(uname -s)" = Darwin ] || die "目前只支持 macOS。"
+  [ "$(uname -s)" = Darwin ] || die "这个安装命令只用于 macOS；Windows 请在「Windows PowerShell」里运行 irm $SITE/install.ps1 | iex"
   case "$PORT" in ''|*[!0-9]*) die "端口设置不对：$PORT";; esac
 
   # 1. 三个引擎装了哪个用哪个，至少要有一个
@@ -32,14 +32,35 @@ main() {
   if [ -n "$CLAUDE" ]; then echo "✓ Claude Code：$CLAUDE"; else echo "· 没装 Claude Code（可选）"; fi
   if [ -n "$CODEX" ]; then echo "✓ Codex：$CODEX"; else echo "· 没装 Codex（可选）"; fi
   if [ -n "$WB_CLI" ]; then echo "✓ WorkBuddy：已安装"; else echo "· 没装 WorkBuddy（可选）"; fi
-  [ -n "$CLAUDE$CODEX$WB_CLI" ] || die "Claude Code、Codex、WorkBuddy 一个都没找到。至少装好一个（并能在终端里正常使用）后，再运行一次安装命令。"
+  # 一个都没有也先把服务装好：装完 AI 工具后侧边栏会自动识别（Claude Code / Codex 不用重跑安装命令）
+  NO_ENGINE=""
+  [ -n "$CLAUDE$CODEX$WB_CLI" ] || { NO_ENGINE=1; echo "! 还没找到 AI 工具，先装本机服务；装好任意一个后回到侧边栏即可。"; }
 
-  # 2. Node.js 18 以上；没有就借 WorkBuddy 自带的
+  # 2. Node.js 18 以上：系统的 → WorkBuddy 自带的 → 上次下载的便携版 → 自动下载便携版（和 Windows 一致，不用用户自己装）
   node_ok() { [ -n "$1" ] && [ -x "$1" ] && [ "$("$1" -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)" -ge 18 ] 2>/dev/null; }
+  NODEDIR="$DEST/node"
   NODE="$(command -v node || true)"
+  node_ok "$NODE" || NODE="$(ls -d "$HOME"/.workbuddy/binaries/node/versions/*/bin/node 2>/dev/null | sort -V | tail -1)"
+  node_ok "$NODE" || NODE="$NODEDIR/bin/node"
   if ! node_ok "$NODE"; then
-    NODE="$(ls -d "$HOME"/.workbuddy/binaries/node/versions/*/bin/node 2>/dev/null | sort -V | tail -1)"
-    node_ok "$NODE" || die "没找到 Node.js 18 以上。请先安装 Node.js（https://nodejs.org 下载 LTS 版，或在终端运行 brew install node），再运行一次安装命令。"
+    NODE_VER="${XFA_NODE_VER:-20.18.0}"
+    case "$(uname -m)" in arm64) NA=arm64;; x86_64) NA=x64;; *) die "不认识的处理器架构：$(uname -m)。请先安装 Node.js 18 以上（https://nodejs.org），再运行一次安装命令。";; esac
+    PKG="node-v$NODE_VER-darwin-$NA"
+    echo "· 没找到 Node.js，自动下载便携版 ${NODE_VER}（${NA}，约 40MB，只放在安装目录里，不影响系统）…"
+    NT="$(mktemp -d)" || die "无法创建临时目录。"
+    GOT=""
+    for M in https://npmmirror.com/mirrors/node https://nodejs.org/dist; do
+      curl -fsSL "$M/v$NODE_VER/$PKG.tar.gz" -o "$NT/$PKG.tar.gz" && curl -fsSL "$M/v$NODE_VER/SHASUMS256.txt" -o "$NT/SHASUMS256.txt" || continue
+      WANT="$(awk -v f="$PKG.tar.gz" '$2==f{print $1}' "$NT/SHASUMS256.txt")"
+      HAVE="$(shasum -a 256 "$NT/$PKG.tar.gz" | awk '{print $1}')"
+      if [ -n "$WANT" ] && [ "$WANT" = "$HAVE" ]; then GOT=1; break; fi
+      echo "· $M 下载的文件校验不通过，换下一个源…"
+    done
+    [ -n "$GOT" ] || { rm -rf "$NT"; die "Node.js 便携版下载失败或校验不通过。请检查网络后重试，或先手动安装 Node.js（https://nodejs.org 下载 LTS 版）。"; }
+    rm -rf "$NODEDIR" && mkdir -p "$NODEDIR" && tar -xzf "$NT/$PKG.tar.gz" -C "$NODEDIR" --strip-components 1 || { rm -rf "$NT"; die "Node.js 便携版解压失败：$NODEDIR"; }
+    rm -rf "$NT"
+    NODE="$NODEDIR/bin/node"
+    node_ok "$NODE" || die "Node.js 便携版装好了但运行不了：${NODE}。请先手动安装 Node.js（https://nodejs.org），再运行一次安装命令。"
   fi
   echo "✓ Node.js：${NODE}（$("$NODE" -v)）"
 
@@ -114,6 +135,13 @@ PL
       echo "✓ 装好了，回到 Edge 侧边栏即可使用"
       echo "  （本机服务：127.0.0.1:$PORT · 日志：${LOG}）"
       [ -n "$CODEX$WB_CLI" ] && echo "  Codex / WorkBuddy 第一次使用时如果没登录，插件会自动带你登录"
+      if [ -n "$NO_ENGINE" ]; then
+        echo
+        echo "! 还差一步：装好下面任意一个 AI 工具（并在终端里登录一次），侧边栏会自动识别："
+        echo "  · Claude Code：curl -fsSL https://claude.ai/install.sh | bash"
+        echo "  · Codex：装 ChatGPT 桌面版或 Codex App；或 brew install codex"
+        echo "  · WorkBuddy：安装 WorkBuddy App"
+      fi
       return 0
     fi
     sleep 0.5
