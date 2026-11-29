@@ -1,6 +1,6 @@
 {
-  "extension": "1.5.4",
-  "bridge": "1.5.6",
+  "extension": "1.5.6",
+  "bridge": "1.6",
   "notes": "1.5.6：新增快速版 / 精修版两档（默认快速版，不读图、出稿更快）；文字改法可一键替换回文档并保留加粗和颜色；右上角功能收进「更多」菜单。",
   "storeUrl": "https://microsoftedge.microsoft.com/addons/detail/jjnopgdhcpnbmpoefhfolbhgdfpmgklc",
   "site": "https://liyubuke.github.io/xiefangan",

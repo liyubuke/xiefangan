@@ -41,6 +41,7 @@ function Install-XieFangAn {
         'noTar=6L+Z5Y+w55S16ISR5rKh5pyJIHRhciDlkb3ku6TvvIjpnIDopoEgV2luZG93cyAxMCAxODAzIOaIluabtOaWsOeJiOacrO+8ieOAguivt+WFiOabtOaWsCBXaW5kb3dz77yM5YaN6L+Q6KGM5LiA5qyh5a6J6KOF5ZG95Luk44CC',
         'untarFail=5a6J6KOF5YyF6Kej5Y6L5aSx6LSl77yM6K+36YeN5paw6L+Q6KGM5a6J6KOF5ZG95Luk44CC',
         'incomplete=5a6J6KOF5YyF5YaF5a655LiN5a6M5pW077yM6K+36YeN5paw6L+Q6KGM5a6J6KOF5ZG95Luk44CC',
+        'refsMissing=5a6J6KOF5YyF6YeM55qEIHJlZmVyZW5jZXMvIOinhOWImeaWh+S7tue8uuWkse+8jOW3sui3s+i/h++8iOaWueahiOmqqOaetuOAgeS6pOS7mOiHquajgOWPr+iDveS4jeWPr+eUqO+8ieOAgg==',
         'mkdirFail=5peg5rOV5YaZ5YWl5a6J6KOF55uu5b2V77yaezB977yIezF977yJ',
         'rulesBak=wrcg5L2g5pS56L+H55qE6KeE5YiZ5bey5aSH5Lu95Li6IHJ1bGVzLm1kLmJhaw==',
         'extIdHolder=ISDmj5DnpLrvvJrmj5Lku7YgSUQg6L+Y5piv5Y2g5L2N56ym77yIezB977yJ77yM5ZWG5bqX54mI5o+S5Lu25Lya6L+e5LiN5LiK77yM6K+36IGU57O75Y+R5biD5pa544CC',
@@ -214,6 +215,7 @@ function Install-XieFangAn {
         $WB_NODE = ''
         $wbNodes = @()
         $wbVer = Join-Path $UP '.workbuddy\binaries\node\versions'
+        foreach ($c in @((Join-Path $wbVer 'current\node.exe'), (Join-Path $wbVer 'current\bin\node.exe'))) { if (Is-File $c) { $wbNodes += $c } }
         if (Test-Path -LiteralPath $wbVer) {
             foreach ($d in @(Get-ChildItem -LiteralPath $wbVer -Directory -ErrorAction SilentlyContinue | Sort-Object { Dir-Version $_.Name } -Descending)) {
                 foreach ($c in @((Join-Path $d.FullName 'node.exe'), (Join-Path $d.FullName 'bin\node.exe'))) { if (Is-File $c) { $wbNodes += $c } }
@@ -296,8 +298,14 @@ function Install-XieFangAn {
                 Copy-Item -LiteralPath $rules -Destination (Join-Path $DEST 'rules.md.bak') -Force
                 Write-Host (T 'rulesBak')
             }
-            Copy-Item -LiteralPath $newServer -Destination $SERVER -Force
+            Copy-Item -Path (Join-Path (Join-Path $appDir 'bridge') '*') -Destination $BRIDGE -Recurse -Force
             Copy-Item -LiteralPath $newRules -Destination $rules -Force
+            $newRefs = Join-Path $appDir 'references'
+            if (Is-File (Join-Path $newRefs 'self-check.md')) {
+                $refsDst = Join-Path $DEST 'references'
+                if (-not (Test-Path -LiteralPath $refsDst)) { New-Item -ItemType Directory -Path $refsDst -Force | Out-Null }
+                Copy-Item -Path (Join-Path $newRefs '*') -Destination $refsDst -Recurse -Force
+            } else { Write-Host (T 'refsMissing') -ForegroundColor Yellow }
         } catch { Die (T 'mkdirFail' $DEST $_.Exception.Message) }
 
         $tokFile = Join-Path $BRIDGE 'token'

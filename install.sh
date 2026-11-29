@@ -71,10 +71,13 @@ main() {
   curl -fsSL "$SITE/app.tar.gz" -o "$TMP/app.tar.gz" || die "下载失败：$SITE/app.tar.gz（检查网络，或稍后再试）。"
   mkdir -p "$TMP/app" && tar -xzf "$TMP/app.tar.gz" -C "$TMP/app" || die "安装包解压失败，请重新运行安装命令。"
   [ -f "$TMP/app/bridge/server.mjs" ] || die "安装包内容不完整，请重新运行安装命令。"
-  mkdir -p "$DEST/bridge" || die "无法创建安装目录：$DEST"
+  mkdir -p "$DEST/bridge" "$DEST/references" || die "无法创建安装目录：$DEST"
   # 改过规则文件的话留一份备份
   if [ -f "$DEST/rules.md" ] && ! cmp -s "$DEST/rules.md" "$TMP/app/rules.md"; then cp "$DEST/rules.md" "$DEST/rules.md.bak"; echo "· 你改过的规则已备份为 rules.md.bak"; fi
-  cp "$TMP/app/bridge/server.mjs" "$DEST/bridge/server.mjs" && cp "$TMP/app/rules.md" "$DEST/rules.md" || die "复制文件失败：$DEST"
+  # 复制整个 bridge/（server.mjs 还 import 了 export.mjs、excel.mjs）和 references/（方案骨架、交付自检、私有化文档规则）
+  cp -R "$TMP/app/bridge/." "$DEST/bridge/" || die "复制文件失败：$DEST/bridge"
+  cp "$TMP/app/rules.md" "$DEST/rules.md" || die "复制文件失败：$DEST/rules.md"
+  if [ -d "$TMP/app/references" ]; then cp -R "$TMP/app/references/." "$DEST/references/" || die "复制文件失败：$DEST/references"; fi
 
   # 4. 本机令牌（重装保留原令牌）+ 登记商店版插件 ID
   TOKEN=""
