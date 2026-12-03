@@ -13,12 +13,15 @@ function Uninstall-XieFangAn {
         'notWindows=6L+Z5Liq6ISa5pys5Y+q55So5LqOIFdpbmRvd3PjgIJtYWNPUyDor7fnlKjlronoo4Xor7TmmI7pobXph4znmoQgbWFjT1Mg5Y246L295ZG95Luk44CC',
         'badName=5ZCv5Yqo6aG55ZCN56ew5Y+q6IO955So5a2X5q+N44CB5pWw5a2X44CB54K544CB5LiL5YiS57q/5ZKM5YeP5Y+377yaezB9',
         'stopped=4oiaIOW3suWBnOatouacrOacuuacjeWKoe+8iHswfSDkuKrov5vnqIvvvIk=',
+        'stopPartial=ISDlj5HnjrAgezB9IOS4quacrOacuuacjeWKoei/m+eoi++8jOS7jeaciSB7MX0g5Liq5q6L55WZ77yIUElEOiB7Mn3vvInvvJvlpoLlkI7pnaLliKDpmaTnm67lvZXlpLHotKXvvIzph43lkK/nlLXohJHlkI7lho3ov5DooYzkuIDmrKHljbjovb3lkb3ku6TjgII=',
         'notRunning=wrcg5pys5py65pyN5Yqh5rKh5Zyo6L+Q6KGM',
         'procWarn=ISDor7vkuI3liLDov5vnqIvliJfooajvvIzmsqHog73lgZzmraLmnKzmnLrmnI3liqHvvJp7MH3jgILlpoLliKDpmaTlpLHotKXvvIzph43lkK/nlLXohJHlkI7lho3ov5DooYzkuIDmrKHljbjovb3lkb3ku6TjgII=',
         'vbsDel=4oiaIOW3suWIoOmZpOWQr+WKqOmhuSB7MH0=',
         'vbsNone=wrcg5rKh5pyJ5ZCv5Yqo6aG5IHswfQ==',
         'taskDel=4oiaIOW3suWIoOmZpOavj+aXpeaPkOeCvOS7u+WKoSB7MH0=',
         'taskNone=wrcg5rKh5pyJ5q+P5pel5o+Q54K85Lu75Yqh',
+        'nmDel=4oiaIOW3suWIoOmZpCBOYXRpdmUgTWVzc2FnaW5nIOazqOWGjOihqOmhuQ==',
+        'nmNone=wrcg5rKh5pyJIE5hdGl2ZSBNZXNzYWdpbmcg5rOo5YaM6KGo6aG5',
         'destDel=4oiaIOW3suWIoOmZpCB7MH0=',
         'destNone=wrcg5a6J6KOF55uu5b2V5LiN5a2Y5Zyo77yaezB9',
         'destSkip=ISDlronoo4Xnm67lvZXkuI3lg4/lhpnmlrnmoYjnmoTnm67lvZXvvIzmnKrliKDpmaTvvJp7MH0=',
@@ -38,17 +41,30 @@ function Uninstall-XieFangAn {
         try { return @(Get-CimInstance -ClassName Win32_Process -Filter $f -ErrorAction Stop) }
         catch { return @(Get-WmiObject -Class Win32_Process -Filter $f -ErrorAction Stop) }
     }
-    function Stop-Bridge([string]$runPath, [string]$serverPath) {
-        $hits = @(Get-ProcList | Where-Object {
+    function Find-Bridge([string]$runPath, [string]$serverPath) {
+        return @(Get-ProcList | Where-Object {
             $_.ProcessId -ne $PID -and $_.CommandLine -and (
                 (($_.Name -eq 'powershell.exe' -or $_.Name -eq 'pwsh.exe') -and (Has $_.CommandLine $runPath)) -or
                 (($_.Name -eq 'node.exe' -or $_.Name -eq 'cmd.exe') -and (Has $_.CommandLine $serverPath)))
         })
+    }
+    function Stop-Bridge([string]$runPath, [string]$serverPath) {
+        $hits = @(Find-Bridge $runPath $serverPath)
+        if ($hits.Count -eq 0) { return @{ Found = 0; Remaining = 0; Pids = '' } }
         $loops = @($hits | Where-Object { $_.Name -like 'p*' })
         $rest = @($hits | Where-Object { $_.Name -notlike 'p*' })
-        foreach ($p in ($loops + $rest)) { Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue }
-        if ($hits.Count -gt 0) { Start-Sleep -Milliseconds 1000 }
-        return $hits.Count
+        foreach ($p in $loops) { Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue }
+        if ($loops.Count -gt 0) { Start-Sleep -Milliseconds 300 }
+        foreach ($p in $rest) { Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue }
+        Start-Sleep -Milliseconds 800
+        $rem = @(Find-Bridge $runPath $serverPath)
+        if ($rem.Count -gt 0) {
+            foreach ($p in $rem) { Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue }
+            Start-Sleep -Milliseconds 600
+            $rem = @(Find-Bridge $runPath $serverPath)
+        }
+        $pids = (@($rem | ForEach-Object { $_.ProcessId }) -join ', ')
+        return @{ Found = $hits.Count; Remaining = $rem.Count; Pids = $pids }
     }
 
     $oldEnc = $null
@@ -65,8 +81,10 @@ function Uninstall-XieFangAn {
         $VBS = Join-Path ([Environment]::GetFolderPath('Startup')) ($STARTUP_NAME + '.vbs')
 
         try {
-            $n = Stop-Bridge (Join-Path $DEST 'run.ps1') (Join-Path $DEST 'bridge\server.mjs')
-            if ($n -gt 0) { Write-Host (T 'stopped' $n) } else { Write-Host (T 'notRunning') }
+            $res = Stop-Bridge (Join-Path $DEST 'run.ps1') (Join-Path $DEST 'bridge\server.mjs')
+            if ($res.Found -eq 0) { Write-Host (T 'notRunning') }
+            elseif ($res.Remaining -eq 0) { Write-Host (T 'stopped' $res.Found) }
+            else { Write-Host (T 'stopPartial' $res.Found $res.Remaining $res.Pids) -ForegroundColor Yellow }
         } catch { Write-Host (T 'procWarn' $_.Exception.Message) -ForegroundColor Yellow }
 
         if (Test-Path -LiteralPath $VBS) { Remove-Item -LiteralPath $VBS -Force; Write-Host (T 'vbsDel' $VBS) } else { Write-Host (T 'vbsNone' $VBS) }
@@ -74,9 +92,26 @@ function Uninstall-XieFangAn {
         $TASK = $env:XFA_DIGEST_TASK
         if (-not $TASK) { $TASK = 'XieFangAnDailyDigest' }
         if ($TASK -match '^[A-Za-z0-9_.-]+$') {
-            $q = & schtasks /Query /TN $TASK 2>$null
-            if ($LASTEXITCODE -eq 0) { & schtasks /Delete /TN $TASK /F 2>$null | Out-Null; Write-Host (T 'taskDel' $TASK) }
-            else { Write-Host (T 'taskNone') }
+            $ErrorActionPreference = 'Continue'
+            try {
+                & schtasks /Query /TN $TASK 2>$null | Out-Null
+                if ($LASTEXITCODE -eq 0) {
+                    & schtasks /Delete /TN $TASK /F 2>$null | Out-Null
+                    Write-Host (T 'taskDel' $TASK)
+                } else {
+                    Write-Host (T 'taskNone')
+                }
+            } finally {
+                $ErrorActionPreference = 'Stop'
+            }
+        }
+
+        $nmReg = 'HKCU:\Software\Microsoft\Edge\NativeMessagingHosts\com.xiefangan.bridge'
+        if (Test-Path -LiteralPath $nmReg) {
+            Remove-Item -LiteralPath $nmReg -Recurse -Force -ErrorAction SilentlyContinue
+            Write-Host (T 'nmDel')
+        } else {
+            Write-Host (T 'nmNone')
         }
 
         $leaf = Split-Path -Leaf $DEST

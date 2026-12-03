@@ -92,7 +92,7 @@
 <div class="wrap">
   <div class="welcome" id="welcome" hidden><b>✓ 插件已经装好了，还差最后一步：</b>按下面的说明复制一行命令运行一次（约 30 秒），之后在飞书 / Lark 文档里选中文字就能用。</div>
   <h1>写方案 · 安装本机服务</h1>
-  <p class="lead">写方案是一个 Edge 插件：在飞书 / Lark 文档里选中文字，交给你电脑上的 Claude Code、Codex 或 WorkBuddy，结合全文、表格和图片给出可直接复制的改法。插件需要一个只在本机运行的小服务来调用这些工具，一行命令，约 30 秒装好（支持 macOS 和 Windows）。</p>
+  <p class="lead">写方案是一个 Edge 插件：在飞书 / Lark 文档里选中文字、点选图片或选中表格单元格，交给你电脑上的 Claude Code、Codex 或 WorkBuddy，结合全文、表格和图片给出可直接复制或一键替换的改法与分析，并支持导出为 Word / HTML / Excel / PPT / Markdown。插件需要一个只在本机运行的小服务来安全调用这些工具，一行命令，约 30 秒装好（支持 macOS 和 Windows）。</p>
 
   <div class="tabs" role="tablist" aria-label="选择你的系统" hidden>
     <button type="button" role="tab" data-tab="mac" aria-selected="true">macOS<span class="here" data-here="mac"></span></button>
@@ -137,20 +137,21 @@
     <summary><span class="os-label">macOS</span>这个命令做了什么？</summary>
     <ul>
       <li>把本机服务下载到 <code class="inline">~/Library/Application Support/XieFangAn</code>；</li>
-      <li>注册一个登录后自动运行的后台服务（<code class="inline">com.xiefangan.bridge</code>），只监听本机 <code class="inline">127.0.0.1:19930</code>，外网和局域网都访问不到；</li>
-      <li>服务只接受写方案插件发来的请求，普通网页调不动它。</li>
+      <li>电脑里没有 Node.js 18 以上时，自动从 npmmirror.com（不通再用 nodejs.org）下载官方便携版并做 SHA256 校验，放在同一目录里，不影响系统；</li>
+      <li>生成本机随机令牌并注册 Edge Native Messaging 配对配置（<code class="inline">com.xiefangan.bridge.json</code>），插件自动免密配对；</li>
+      <li>注册一个登录后自动运行的后台服务（<code class="inline">com.xiefangan.bridge</code>），只监听本机 <code class="inline">127.0.0.1:19930</code>，外网和局域网都访问不到，且必须同时校验本机令牌与扩展来源。</li>
     </ul>
-    <p>可以先在浏览器里打开 <a href="install.sh">install.sh</a> 看完脚本内容再运行。可重复运行，重装不影响已有设置。</p>
+    <p>可以先在浏览器里打开 <a href="install.sh">install.sh</a> 看完脚本内容再运行。可重复运行，重装保留原令牌并自动备份你改过的规则。</p>
   </details>
   <details data-os="win">
     <summary><span class="os-label">Windows</span>这个命令做了什么？</summary>
     <ul>
       <li>把本机服务下载到 <code class="inline">%LOCALAPPDATA%\XieFangAn</code>（日志在其中的 <code class="inline">logs\bridge.log</code>）；</li>
       <li>电脑里没有 Node.js 18 以上时，从 npmmirror.com（不通再用 nodejs.org）下载官方便携版，校验后放在同一个目录里，不改系统设置；</li>
-      <li>在「启动」文件夹放一个 <code class="inline">XieFangAn.vbs</code>，登录后在后台（不弹窗口）运行服务，只监听本机 <code class="inline">127.0.0.1:19930</code>，外网和局域网都访问不到；</li>
-      <li>服务只接受写方案插件发来的请求，普通网页调不动它。不需要管理员权限。</li>
+      <li>生成本机随机令牌并在当前用户注册表登记 Edge Native Messaging 配对（<code class="inline">HKCU\Software\Microsoft\Edge\NativeMessagingHosts\com.xiefangan.bridge</code>），插件自动免密配对；</li>
+      <li>在「启动」文件夹放一个 <code class="inline">XieFangAn.vbs</code>，登录后在后台（不弹窗口）运行服务，只监听本机 <code class="inline">127.0.0.1:19930</code>，外网和局域网都访问不到，且必须同时校验本机令牌与扩展来源。不需要管理员权限。</li>
     </ul>
-    <p>可以先在浏览器里打开 <a href="install.ps1">install.ps1</a> 看完脚本内容再运行（脚本里的中文提示按 base64 存放，避免 PowerShell 乱码）。可重复运行，重装不影响已有设置。</p>
+    <p>可以先在浏览器里打开 <a href="install.ps1">install.ps1</a> 看完脚本内容再运行（脚本里的中文提示按 base64 存放，避免 PowerShell 乱码）。可重复运行，重装保留原令牌并自动备份你改过的规则。</p>
   </details>
   <details>
     <summary>我选中的文字会发到哪里？</summary>
@@ -161,15 +162,16 @@
     <p>说明终端（Windows 上是 PowerShell）里找不到 <code class="inline">claude</code>、<code class="inline">codex</code> 命令，也没装 WorkBuddy。先装好其中一个，确认在终端里输入 <code class="inline">claude</code>（或 <code class="inline">codex</code>）能正常对话，再运行一次安装命令。Windows 上刚装完的工具，要关掉 PowerShell 窗口重新打开才认得到。</p>
   </details>
   <details data-os="mac">
-    <summary><span class="os-label">macOS</span>提示「没找到 Node.js 18 以上」</summary>
-    <p>到 <a href="https://nodejs.org" rel="noopener">nodejs.org</a> 下载 LTS 版安装，或在终端运行 <code class="inline">brew install node</code>，然后再运行一次安装命令。装了 WorkBuddy 的电脑会自动借用它自带的 Node.js。</p>
+    <summary><span class="os-label">macOS</span>提示「Node.js 便携版下载失败」</summary>
+    <p>macOS 安装命令已支持缺 Node.js 时自动下载便携版。如果公司内网或代理导致下载失败，可先到 <a href="https://nodejs.org" rel="noopener">nodejs.org</a> 下载 LTS 版安装（或运行 <code class="inline">brew install node</code>），然后再运行一次安装命令。</p>
   </details>
   <details>
-    <summary>装好了，侧边栏还是提示「还差一步」/ 圆点是红的</summary>
+    <summary>装好了，侧边栏还是提示「还差一步」/「需要升级或配对」/ 圆点是红的</summary>
     <ul>
-      <li>点侧边栏里的「我装好了，重新检测」；</li>
+      <li>如果是刚从旧版升级到 1.6，再运行一次上面的安装命令即可自动升级服务并完成 Native Messaging 安全配对；</li>
+      <li>点侧边栏里的「我装好了，重新检测」（或展开卡片底部的「手动输入配对令牌」）；</li>
       <li>到 <code class="inline">edge://extensions/</code> 找到写方案，点「重新加载」；</li>
-      <li>再运行一次安装命令；仍不行就看日志：</li>
+      <li>仍不行就看日志：</li>
     </ul>
     <pre data-os="mac">tail -50 ~/Library/Logs/xiefangan-bridge.log</pre>
     <pre data-os="win">Get-Content "$env:LOCALAPPDATA\XieFangAn\logs\bridge.log" -Tail 50 -Encoding UTF8</pre>
@@ -195,9 +197,9 @@
   </details>
   <details>
     <summary>怎么卸载？</summary>
-    <p data-os="mac"><span class="os-label">macOS</span>在终端运行下面这行（会停止并删除本机服务、日志和 <code class="inline">/tmp/xiefangan</code> 下的临时图片），再到 <code class="inline">edge://extensions/</code> 移除写方案插件：</p>
+    <p data-os="mac"><span class="os-label">macOS</span>在终端运行下面这行（会停止并删除本机服务、定时任务、Native Messaging 配对配置、日志以及 <code class="inline">/tmp/xiefangan</code>、<code class="inline">/tmp/xfa-login</code> 下的临时文件），再到 <code class="inline">edge://extensions/</code> 移除写方案插件：</p>
     <pre data-os="mac">curl -fsSL https://liyubuke.github.io/xiefangan/uninstall.sh | bash</pre>
-    <p data-os="win"><span class="os-label">Windows</span>在 Windows PowerShell 运行下面这行（会停止并删除本机服务、<code class="inline">%LOCALAPPDATA%\XieFangAn</code>（含日志和自动下载的 Node.js）、「启动」文件夹里的 <code class="inline">XieFangAn.vbs</code>，以及 <code class="inline">%TEMP%\xiefangan</code>、<code class="inline">%TEMP%\xfa-login</code> 下的临时文件），再到 <code class="inline">edge://extensions/</code> 移除写方案插件：</p>
+    <p data-os="win"><span class="os-label">Windows</span>在 Windows PowerShell 运行下面这行（会停止并删除本机服务、<code class="inline">%LOCALAPPDATA%\XieFangAn</code>（含日志和自动下载的 Node.js）、「启动」文件夹里的 <code class="inline">XieFangAn.vbs</code>、定时任务与 Native Messaging 注册表项，以及 <code class="inline">%TEMP%\xiefangan</code>、<code class="inline">%TEMP%\xfa-login</code> 下的临时文件），再到 <code class="inline">edge://extensions/</code> 移除写方案插件：</p>
     <pre data-os="win">irm https://liyubuke.github.io/xiefangan/uninstall.ps1 | iex</pre>
   </details>
 
