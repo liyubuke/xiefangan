@@ -121,7 +121,7 @@
       <code id="cmd-win">irm https://liyubuke.github.io/xiefangan/install.ps1 | iex</code>
       <button class="copy" data-target="cmd-win" data-key="Ctrl+C" type="button">复制命令</button>
     </div>
-    <p class="note">前提：Windows 10（1803 及以上）或 Windows 11；已装好 Claude Code、Codex、WorkBuddy 中至少一个。不需要管理员权限，也不用另装 Node.js（缺的话会自动下载便携版）。</p>
+    <p class="note">前提：Windows 10（1803 及以上）或 Windows 11；使用 AI 改写时请准备 Claude Code、Codex 或 WorkBuddy。不需要管理员权限，也不用另装 Node.js（缺的话会自动下载便携版）。</p>
 
     <h2>三步装好</h2>
     <ol class="steps">
@@ -130,6 +130,10 @@
       <li>看到「√ 装好了，回到 Edge 侧边栏即可使用」后，回到 Edge 打开写方案侧边栏，右上角圆点变绿就能用了。</li>
     </ol>
   </section>
+  <h2>首次连接 i 讯飞文档</h2>
+  <p>装好本机服务后，从写方案侧栏进入「i 讯飞文档」。已有有效授权可直接使用。首次连接请在 i 讯飞开放平台配置应用，按所在组织要求开通文档搜索、读取和编辑权限，并完成个人授权。仅在本机终端输入应用凭据。</p>
+  <p>AI 改写需要已登录的 AI 工具。i 讯飞文档的直接搜索、预览和编辑通过 i 讯飞接口完成。</p>
+  <p><a href="privacy.html">隐私政策</a></p>
   <p>还没装插件？<a class="store" href="https://microsoftedge.microsoft.com/addons/detail/jjnopgdhcpnbmpoefhfolbhgdfpmgklc">去 Edge 应用商店安装写方案</a></p>
 
   <h2>常见问题</h2>
@@ -137,7 +141,7 @@
     <summary><span class="os-label">macOS</span>这个命令做了什么？</summary>
     <ul>
       <li>把本机服务下载到 <code class="inline">~/Library/Application Support/XieFangAn</code>；</li>
-      <li>电脑里没有 Node.js 18 以上时，自动从 npmmirror.com（不通再用 nodejs.org）下载官方便携版并做 SHA256 校验，放在同一目录里，不影响系统；</li>
+      <li>电脑里没有 Node.js 20 以上时，自动从 npmmirror.com（不通再用 nodejs.org）下载官方便携版并做 SHA256 校验，放在同一目录里，不影响系统；</li>
       <li>生成本机随机令牌并注册 Edge Native Messaging 配对配置（<code class="inline">com.xiefangan.bridge.json</code>），插件自动免密配对；</li>
       <li>注册一个登录后自动运行的后台服务（<code class="inline">com.xiefangan.bridge</code>），只监听本机 <code class="inline">127.0.0.1:19930</code>，外网和局域网都访问不到，且必须同时校验本机令牌与扩展来源。</li>
     </ul>
@@ -147,7 +151,7 @@
     <summary><span class="os-label">Windows</span>这个命令做了什么？</summary>
     <ul>
       <li>把本机服务下载到 <code class="inline">%LOCALAPPDATA%\XieFangAn</code>（日志在其中的 <code class="inline">logs\bridge.log</code>）；</li>
-      <li>电脑里没有 Node.js 18 以上时，从 npmmirror.com（不通再用 nodejs.org）下载官方便携版，校验后放在同一个目录里，不改系统设置；</li>
+      <li>电脑里没有 Node.js 20 以上时，从 npmmirror.com（不通再用 nodejs.org）下载官方便携版，校验后放在同一个目录里，不改系统设置；</li>
       <li>生成本机随机令牌并在当前用户注册表登记 Edge Native Messaging 配对（<code class="inline">HKCU\Software\Microsoft\Edge\NativeMessagingHosts\com.xiefangan.bridge</code>），插件自动免密配对；</li>
       <li>在「启动」文件夹放一个 <code class="inline">XieFangAn.vbs</code>，登录后在后台（不弹窗口）运行服务，只监听本机 <code class="inline">127.0.0.1:19930</code>，外网和局域网都访问不到，且必须同时校验本机令牌与扩展来源。不需要管理员权限。</li>
     </ul>
@@ -168,7 +172,7 @@
   <details>
     <summary>装好了，侧边栏还是提示「还差一步」/「需要升级或配对」/ 圆点是红的</summary>
     <ul>
-      <li>如果是刚从旧版升级到 1.6，再运行一次上面的安装命令即可自动升级服务并完成 Native Messaging 安全配对；</li>
+      <li>如果是刚从旧版升级到 1.7.1，再运行一次上面的安装命令即可自动升级服务并完成 Native Messaging 安全配对；</li>
       <li>点侧边栏里的「我装好了，重新检测」（或展开卡片底部的「手动输入配对令牌」）；</li>
       <li>到 <code class="inline">edge://extensions/</code> 找到写方案，点「重新加载」；</li>
       <li>仍不行就看日志：</li>

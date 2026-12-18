@@ -83,14 +83,17 @@
 
 <header>
   <h1>「写方案」隐私政策</h1>
-  <p class="meta">适用于 Microsoft Edge 插件「写方案」及其配套本机服务　·　生效日期：2026-12-03（本次更新：新增 Native Messaging 本机安全配对、按需延迟读取剪贴板、完善写回与版本检查披露）</p>
+  <p class="meta">适用于 Microsoft Edge 插件「写方案」及其配套本机服务　·　版本 1.7.1 发布时生效</p>
   <nav class="lang"><a href="#zh">中文</a><a href="#en">English</a></nav>
 </header>
 
 <section id="zh" lang="zh-CN">
+<h2>i 讯飞文档</h2>
+<p>你主动搜索、预览或保存 i 讯飞文档时，配套服务以你授权的用户身份向 i 讯飞开放平台发送搜索词、所选文档标识和执行该操作所需的数据。只有点击保存并确认后，才提交修改后的段落正文。文档访问受应用权限和协作权限限制。此流程独立于 AI 改写，不向 AI 服务商发送内容。</p>
+<p>个人授权由 i 讯飞提供。应用凭据和令牌存放在当前电脑用户的 <code>~/.config/ixf</code> 或 SDK 已配置的位置，仅供本机 SDK 使用。重新连接会使用现有本机配置。卸载写方案会保留共享的 iXF 配置。你可在 i 讯飞撤回授权，如其他本机工具不再使用该配置，可自行删除它。浏览和编辑正文在侧栏暂存，关闭侧栏会丢失未提交的草稿。</p>
 
 <div class="note">
-  <strong>一句话说明：</strong>插件只在你主动触发时读取你选中的文档内容，只发给你自己电脑上的本机服务（127.0.0.1）；本机服务再调用你自己安装并登录的 AI 命令行工具，由该工具把内容发给你选择的 AI 服务商处理。插件默认只读，仅在你主动点击「替换」或「填入」时写回当前选区；没有自己的服务器，不做统计，不出售数据。
+  <strong>一句话说明：</strong>插件只在你主动触发时读取你选中的文档内容，只发给你自己电脑上的本机服务（127.0.0.1）；本机服务再调用你自己安装并登录的 AI 命令行工具，由该工具把内容发给你选择的 AI 服务商处理。插件默认只读，仅在你主动点击「替换」「填入」或确认保存 i 讯飞段落时写回当前选区；没有自己的服务器，不做统计，不出售数据。
 </div>
 
 <h2>1. 插件是做什么的</h2>
@@ -154,9 +157,9 @@
 <ul>
   <li>开发者不向任何第三方出售、出租、交易或分享你的数据。</li>
   <li>插件不使用任何统计、广告、崩溃上报或追踪服务。</li>
-  <li>唯一的对外内容传输，是你主动触发后，由<strong>你自己安装和登录的 AI 命令行工具</strong>发给<strong>你自己选择的 AI 服务商</strong>，这是插件功能本身所必需的。如果你不希望某段内容发给 AI 服务商，请不要对它使用本插件。</li>
+  <li>发起 AI 任务时，所选 AI 工具可能向对应服务商发送任务所需的内容。直接浏览和编辑 i 讯飞文档时，配套服务将操作所需数据发送给 i 讯飞开放平台。</li>
   <li>安装或卸载本机服务时，你的电脑会从托管安装脚本的网站（GitHub Pages）下载脚本和本机服务程序；此外，侧边栏连上本机服务后，每次打开会话会向该站点的静态版本文件（<code>version.json</code>）发起一次只读 GET 请求以检查是否有新版插件或本机服务（不上报任何本机数据）。GitHub Pages 可能按 GitHub 的隐私政策记录常规访问日志（如 IP 地址）。</li>
-  <li><strong>第三方下载（仅当电脑缺少 Node.js 18+ 时）</strong>：无论 macOS 还是 Windows，如果在安装时没有检测到可用的 Node.js 18 以上版本（本机服务运行所需），安装命令会从 npmmirror.com 或 nodejs.org 下载官方发布的便携版（macOS 为 <code>tar.gz</code>，Windows 为 <code>zip</code>，不改系统设置、不需要管理员权限）并校验 SHA256，仅供本机服务使用。下载时这两个网站可能按其自身政策记录访问日志（如 IP 地址）。除此之外不会下载其他第三方软件。</li>
+  <li><strong>第三方下载（仅当电脑缺少 Node.js 20+ 时）</strong>：无论 macOS 还是 Windows，如果在安装时没有检测到可用的 Node.js 20 以上版本（本机服务运行所需），安装命令会从 npmmirror.com 或 nodejs.org 下载官方发布的便携版（macOS 为 <code>tar.gz</code>，Windows 为 <code>zip</code>，不改系统设置、不需要管理员权限）并校验 SHA256，仅供本机服务使用。下载时这两个网站可能按其自身政策记录访问日志（如 IP 地址）。除此之外不会下载其他第三方软件。</li>
 </ul>
 
 <h2>6. 你可以如何控制和删除数据</h2>
@@ -177,7 +180,7 @@
 <ul>
   <li>本机服务只监听 <code>127.0.0.1</code>，不对局域网或互联网开放，且对每次请求同时校验随机生成的本机令牌（由插件通过 Native Messaging 在本机安全获取）和已登记的扩展来源，本机其他网页或未配对程序无法调用。</li>
   <li>插件不加载任何远程代码，全部代码随插件包发布、未经混淆。</li>
-  <li>插件默认只读文档；只有你主动点文字结果旁的「替换」或表格结果里的「填入」时，才会把当前选中的文字或目标单元格替换为该结果（均支持撤销），不会改动选区以外或删除其他内容。</li>
+  <li>插件默认只读文档；只有你主动使用「替换」「填入」或确认保存 i 讯飞段落时，才会把当前选中的文字或目标单元格替换为该结果（均支持撤销），不会改动选区以外或删除其他内容。</li>
 </ul>
 
 <h2>8. 未成年人</h2>
@@ -196,12 +199,15 @@
 <hr>
 
 <section id="en" lang="en">
+<h2>iFLYTEK documents</h2>
+<p>When you search, preview, or save an iFLYTEK document, the companion service sends the query, document identifiers, and data needed for the requested operation to the iFLYTEK Open Platform using your authorized user identity. An edited paragraph is submitted only after you confirm Save. App scopes and document collaboration permissions apply. These direct document actions do not send content to an AI provider.</p>
+<p>iFLYTEK handles account authorization. The SDK stores app credentials and tokens on your computer in <code>~/.config/ixf</code> or its configured local directory. Uninstalling the companion service preserves this shared configuration. You can revoke authorization in iFLYTEK and remove the local configuration if no other tool uses it. Unsaved edits are held in the side panel and are lost when it closes.</p>
 
 <h1>Privacy Policy — 写方案</h1>
-<p class="meta">Applies to the Microsoft Edge extension "写方案" and its companion local service · Effective date: 2026-12-03 (this update: Native Messaging local pairing, delayed clipboard fallback, full write-back and update-check disclosures)</p>
+<p class="meta">Applies to the Microsoft Edge extension "写方案" and its companion local service · Effective when version 1.7.1 is released</p>
 
 <div class="note">
-  <strong>In short:</strong> the extension reads the document content you select only when you trigger it, and sends it only to a companion service on your own computer (127.0.0.1). That service runs the AI command-line tool you installed and signed in to, and that tool sends the content to the AI provider you chose. The extension has no server of its own, does no analytics, never sells data, and is read-only by default — changing your document only when you explicitly click Replace or Fill in.
+  <strong>In short:</strong> the extension reads the document content you select only when you trigger it, and sends it only to a companion service on your own computer (127.0.0.1). That service runs the AI command-line tool you installed and signed in to, and that tool sends the content to the AI provider you chose. The extension has no server of its own, does no analytics, never sells data, and is read-only by default — changing your document only when you explicitly click Replace or Fill in or confirm an iFLYTEK document edit.
 </div>
 
 <h2>1. What the extension does</h2>
@@ -265,9 +271,9 @@
 <ul>
   <li>The developer does not sell, rent, trade or share your data with any third party.</li>
   <li>The extension uses no analytics, advertising, crash-reporting or tracking services.</li>
-  <li>The only outbound content transfer happens after you trigger the extension: <strong>your own AI command-line tool</strong>, signed in with your account, sends the content to <strong>the AI provider you chose</strong>. This is required for the extension's single purpose. If you do not want some content sent to an AI provider, do not use the extension on it.</li>
+  <li>When you start an AI task, the tool you select may send the content needed for the task to its provider. When you directly browse or edit iFLYTEK documents, the companion sends the data needed for the operation to the iFLYTEK Open Platform.</li>
   <li>When you install or uninstall the companion service, your computer downloads the scripts and the service program from GitHub Pages. In addition, once connected per side-panel session, the extension makes one read-only GET request to the static <code>version.json</code> file on GitHub Pages to check whether a newer extension or companion service is available (no local data is sent). GitHub Pages may keep standard access logs (such as IP addresses) under GitHub's privacy statement.</li>
-  <li><strong>Third-party download (macOS &amp; Windows, only when Node.js 18+ is missing)</strong>: when installing on macOS or Windows, if no usable Node.js 18+ (required to run the service) is found, the install command downloads the official portable Node.js build (<code>tar.gz</code> on macOS, <code>zip</code> on Windows; verified by SHA256; no system settings changed, no administrator rights needed) from npmmirror.com or nodejs.org, for use by the companion service only. Those sites may keep access logs (such as IP addresses) under their own policies. No other third-party software is downloaded.</li>
+  <li><strong>Third-party download (macOS &amp; Windows, only when Node.js 20+ is missing)</strong>: when installing on macOS or Windows, if no usable Node.js 20+ (required to run the service) is found, the install command downloads the official portable Node.js build (<code>tar.gz</code> on macOS, <code>zip</code> on Windows; verified by SHA256; no system settings changed, no administrator rights needed) from npmmirror.com or nodejs.org, for use by the companion service only. Those sites may keep access logs (such as IP addresses) under their own policies. No other third-party software is downloaded.</li>
 </ul>
 
 <h2>6. Your choices and how to delete data</h2>
@@ -288,7 +294,7 @@
 <ul>
   <li>The companion service listens only on <code>127.0.0.1</code>, is not exposed to your local network or the internet, and enforces both the per-machine random token (obtained locally by the extension via Native Messaging) and the registered extension origin on every request; ordinary web pages and unpaired local processes cannot call it.</li>
   <li>The extension loads no remote code; all code ships in the extension package and is not obfuscated.</li>
-  <li>The extension is read-only by default. Only when you explicitly click Replace next to a text rewrite or Fill in for a spreadsheet cell does it update the selected text or target cells (undoable); it never changes content outside the selection or deletes anything.</li>
+  <li>The extension is read-only by default. Only when you explicitly choose Replace, Fill in, or confirm saving an iFLYTEK paragraph does it update the selected text or target cells (undoable); it never changes content outside the selection or deletes anything.</li>
 </ul>
 
 <h2>8. Children</h2>
@@ -304,7 +310,7 @@
 
 </section>
 
-<footer>写方案 · 隐私政策 / Privacy Policy · 2026-12-03</footer>
+<footer>写方案 · 隐私政策 / Privacy Policy · 1.7.1</footer>
 </main>
 </body>
 </html>

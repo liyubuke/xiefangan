@@ -47,15 +47,15 @@ main() {
   NO_ENGINE=""
   [ -n "$CLAUDE$CODEX$WB_CLI" ] || { NO_ENGINE=1; echo "! 还没找到 AI 工具，先装本机服务；装好任意一个后回到侧边栏即可。"; }
 
-  # 2. Node.js 18 以上：系统的 → WorkBuddy 自带的 → 上次下载的便携版 → 自动下载便携版（和 Windows 一致，不用用户自己装）
-  node_ok() { [ -n "$1" ] && [ -x "$1" ] && [ "$("$1" -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)" -ge 18 ] 2>/dev/null; }
+  # 2. Node.js 20 以上：系统的 → WorkBuddy 自带的 → 上次下载的便携版 → 自动下载便携版（和 Windows 一致，不用用户自己装）
+  node_ok() { [ -n "$1" ] && [ -x "$1" ] && [ "$("$1" -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)" -ge 20 ] 2>/dev/null; }
   NODEDIR="$DEST/node"
   NODE="$(command -v node || true)"
   node_ok "$NODE" || NODE="$(ls -d "$HOME"/.workbuddy/binaries/node/versions/*/bin/node 2>/dev/null | sort -V | tail -1)"
   node_ok "$NODE" || NODE="$NODEDIR/bin/node"
   if ! node_ok "$NODE"; then
     NODE_VER="${XFA_NODE_VER:-20.18.0}"
-    case "$(uname -m)" in arm64) NA=arm64;; x86_64) NA=x64;; *) die "不认识的处理器架构：$(uname -m)。请先安装 Node.js 18 以上（https://nodejs.org），再运行一次安装命令。";; esac
+    case "$(uname -m)" in arm64) NA=arm64;; x86_64) NA=x64;; *) die "不认识的处理器架构：$(uname -m)。请先安装 Node.js 20 以上（https://nodejs.org），再运行一次安装命令。";; esac
     PKG="node-v$NODE_VER-darwin-$NA"
     echo "· 没找到 Node.js，自动下载便携版 ${NODE_VER}（${NA}，约 40MB，只放在安装目录里，不影响系统）…"
     NT="$(mktemp -d)" || die "无法创建临时目录。"
@@ -82,7 +82,7 @@ main() {
   echo "· 下载本机服务…"
   curl -fsSL --connect-timeout 15 --max-time 120 "$SITE/app.tar.gz" -o "$TMP/app.tar.gz" || die "下载失败：$SITE/app.tar.gz（检查网络，或稍后再试）。"
   mkdir -p "$TMP/app" && tar -xzf "$TMP/app.tar.gz" -C "$TMP/app" || die "安装包解压失败，请重新运行安装命令。"
-  [ -f "$TMP/app/bridge/server.mjs" ] && [ -f "$TMP/app/bridge/nm-host.mjs" ] && [ -f "$TMP/app/rules.md" ] || die "安装包内容不完整，请重新运行安装命令。"
+  [ -f "$TMP/app/bridge/server.mjs" ] && [ -f "$TMP/app/bridge/nm-host.mjs" ] && [ -f "$TMP/app/rules.md" ] && [ -f "$TMP/app/bridge/ixf/vendor/lark-sdk.cjs" ] || die "安装包内容不完整，请重新运行安装命令。"
   mkdir -p "$DEST/bridge" "$DEST/references" || die "无法创建安装目录：$DEST"
   # 改过规则文件的话留一份备份
   if [ -f "$DEST/rules.md" ] && ! cmp -s "$DEST/rules.md" "$TMP/app/rules.md"; then cp "$DEST/rules.md" "$DEST/rules.md.bak"; echo "· 你改过的规则已备份为 rules.md.bak"; fi
@@ -171,7 +171,12 @@ PL
   launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
   # 只清理占用本服务端口（${PORT}）的旧进程，别的端口一概不碰
   PIDS="$(lsof -ti "tcp:$PORT" -sTCP:LISTEN 2>/dev/null || true)"
-  [ -n "$PIDS" ] && kill $PIDS 2>/dev/null || true
+  if [ -n "$PIDS" ]; then
+    sleep 1
+    if lsof -ti "tcp:$PORT" -sTCP:LISTEN >/dev/null 2>&1; then
+      die "端口被占用，未停止其他程序。"
+    fi
+  fi
   BOOTED=""
   for _ in 1 2 3 4 5; do
     if launchctl bootstrap "gui/$(id -u)" "$PLIST" 2>/dev/null; then BOOTED=1; break; fi

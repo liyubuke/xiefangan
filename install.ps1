@@ -229,11 +229,11 @@ function Install-XieFangAn {
         }
         foreach ($c in $wbNodes) { if ((Node-Major $c) -ge 22) { $WB_NODE = $c; break } }
         $NODE = Find-App 'node' @()
-        if ((Node-Major $NODE) -lt 18) {
+        if ((Node-Major $NODE) -lt 20) {
             $NODE = ''
-            foreach ($c in $wbNodes) { if ((Node-Major $c) -ge 18) { $NODE = $c; break } }
+            foreach ($c in $wbNodes) { if ((Node-Major $c) -ge 20) { $NODE = $c; break } }
         }
-        if (-not $NODE -and (Node-Major (Join-Path $NODEDIR 'node.exe')) -ge 18) { $NODE = Join-Path $NODEDIR 'node.exe' }
+        if (-not $NODE -and (Node-Major (Join-Path $NODEDIR 'node.exe')) -ge 20) { $NODE = Join-Path $NODEDIR 'node.exe' }
         if (-not $NODE) {
             $NODE_VER = '20.18.0'
             $arch = $env:PROCESSOR_ARCHITEW6432
@@ -272,7 +272,7 @@ function Install-XieFangAn {
                 Remove-Item -LiteralPath $xdir -Recurse -Force -ErrorAction SilentlyContinue
             } catch { Die (T 'nodeBroken' $_.Exception.Message) }
             $NODE = Join-Path $NODEDIR 'node.exe'
-            if ((Node-Major $NODE) -lt 18) { Die (T 'nodeBroken' $NODE) }
+            if ((Node-Major $NODE) -lt 20) { Die (T 'nodeBroken' $NODE) }
         }
         Write-Host (T 'nodeFound' $NODE (Node-Version $NODE))
 
@@ -303,6 +303,7 @@ function Install-XieFangAn {
         $newServer = Join-Path $appDir 'bridge\server.mjs'
         $newNmHost = Join-Path $appDir 'bridge\nm-host.mjs'
         $newRules = Join-Path $appDir 'rules.md'
+        if (-not (Is-File (Join-Path $appDir 'bridge\ixf\vendor\lark-sdk.cjs'))) { throw 'The iXF SDK is missing from the companion package.' }
         if (-not ((Is-File $newServer) -and (Is-File $newNmHost) -and (Is-File $newRules))) { Die (T 'incomplete') }
         $rules = Join-Path $DEST 'rules.md'
         try {

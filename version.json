@@ -1,10 +1,9 @@
 {
-  "extension": "1.5.6",
-  "bridge": "1.6",
-  "notes": "1.6：升级本机服务安全自动配对（Native Messaging）、表格剪贴板兜底改为点击后按需读取，修复表格公式预览与跨文档替换等稳定性问题。",
+  "extension": "1.6",
+  "bridge": "1.7.1",
+  "notes": "新版侧栏、改写对比和表格防误写，新增 i 讯飞文档搜索、预览及段落编辑。",
   "storeUrl": "https://microsoftedge.microsoft.com/addons/detail/jjnopgdhcpnbmpoefhfolbhgdfpmgklc",
   "site": "https://liyubuke.github.io/xiefangan",
   "installCmd": "curl -fsSL https://liyubuke.github.io/xiefangan/install.sh | bash",
-  "installCmdWin": "irm https://liyubuke.github.io/xiefangan/install.ps1 | iex",
-  "publishedAt": "2026-12-03"
+  "installCmdWin": "irm https://liyubuke.github.io/xiefangan/install.ps1 | iex"
 }
