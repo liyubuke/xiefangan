@@ -1,7 +1,7 @@
 {
   "extension": "1.7.1",
-  "bridge": "1.7.1",
-  "notes": "新版侧栏、改写对比和表格防误写，新增 i 讯飞文档搜索、预览及段落编辑。",
+  "bridge": "1.7.2",
+  "notes": "修复部分电脑上 Codex 仅显示默认模型的问题。更新本机服务并重新打开侧栏后，可选择本机 Codex 的可见模型。",
   "storeUrl": "https://microsoftedge.microsoft.com/addons/detail/jjnopgdhcpnbmpoefhfolbhgdfpmgklc",
   "site": "https://liyubuke.github.io/xiefangan",
   "installCmd": "curl -fsSL https://liyubuke.github.io/xiefangan/install.sh | bash",
